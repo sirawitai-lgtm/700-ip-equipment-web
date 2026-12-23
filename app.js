@@ -1,17 +1,26 @@
 // ---------- W03-P1: โหลดข้อมูลจากไฟล์ JSON ----------
 let equipments = [];
 
-function showMessage(text) {
+function showMessage(text, isError = false) {
   const message = document.createElement("p");
-  message.className = "message";
+  message.className = isError ? "message error" : "message";
   message.textContent = text;
   grid.replaceChildren(message);
 }
 
 async function loadEquipments() {
   showMessage("กําลังโหลด...");
-  const response = await fetch("data/equipment.json");
-  equipments = await response.json();
+  try {
+    const response = await fetch("data/equipment.json");
+    if (!response.ok) {
+      throw new Error(`โหลดข้อมูลไม่สํา เร็จ (HTTP ${response.status})`);
+    }
+    equipments = await response.json();
+    return true;
+  } catch (error) {
+    showMessage(error.message, true);
+    return false;
+  }
 }
 
 // ---------- P2: สร้างการ์ดจากข้อมูล ----------
@@ -64,7 +73,7 @@ function applyFilters() {
 
 searchInput.addEventListener("input", applyFilters);
 
-// ---------- P4: กรองตามหมวด และนับจํา นวน ----------
+// ---------- P4: กรองตามหมวด และนับจํานวน ----------
 const categorySelect = document.querySelector("#category");
 const summary = document.querySelector("#summary");
 
@@ -117,7 +126,8 @@ function loadStatus() {
 
 // ---------- เริ่มทํางาน (ส่วนนี้อยู่ท้ายไฟล์เสมอ) ----------
 async function start() {
-  await loadEquipments();
+  const ok = await loadEquipments();
+  if (!ok) return;
   loadStatus();
   fillCategories();
   applyFilters();
